@@ -1,0 +1,11 @@
+{
+  "appId": "io.github.sdtslmn.riftclash",
+  "appName": "Riftclash",
+  "webDir": "dist",
+  "backgroundColor": "#07090c",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

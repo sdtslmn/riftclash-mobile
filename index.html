@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="description" content="Riftclash Mobile: a StarCraft-style real-time strategy game built for phones. Three factions, bots and online play." />
+    <meta name="theme-color" content="#07090c" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Riftclash" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <title>Riftclash Mobile</title>
+    <meta name="claude:search" content="Riftclash Mobile is a real-time strategy game for phones, in the style of StarCraft. You mine ore, build a base and train an army with touch controls, then fight bots or friends online. It shows a top-down battlefield with a phone HUD of big buttons, a minimap and a production bar." />
+  </head>
+  <body>
+    <div id="stage"></div>
+
+    <!-- In-game HUD -->
+    <div id="topbar" class="hud">
+      <div class="res" id="ore-box"><i class="ore-ico"></i><span id="ore">0</span></div>
+      <div class="res" id="supply-box"><i class="sup-ico"></i><span id="supply">0/0</span></div>
+      <div class="res clock"><span id="clock">0:00</span></div>
+    </div>
+    <div id="prodbar" class="hud"></div>
+    <button id="pause-btn" class="hud" aria-label="Menu"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+
+    <div id="quick" class="hud">
+      <button id="q-army" class="qbtn" aria-label="Select army"><svg viewBox="0 0 24 24"><path d="M5 19 L12 4 L19 19 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 14h6" stroke="currentColor" stroke-width="2.2"/></svg><span class="qlabel">Army</span><b class="badge" id="army-count"></b></button>
+      <button id="q-idle" class="qbtn" aria-label="Next idle worker"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span class="qlabel">Idle</span><b class="badge" id="idle-count"></b></button>
+      <button id="q-alert" class="qbtn" aria-label="Jump to last alert"><svg viewBox="0 0 24 24"><path d="M12 3 L22 20 H2 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 9v5M12 16.5v1" stroke="currentColor" stroke-width="2.4"/></svg><span class="qlabel">Alert</span></button>
+    </div>
+    <div id="groups" class="hud"></div>
+    <div id="minimap-wrap" class="hud"><canvas id="minimap" width="240" height="240"></canvas></div>
+    <div id="selbar" class="hud"></div>
+    <div id="cmdcard" class="hud"></div>
+    <div id="banner" class="hud"></div>
+    <div id="tip"></div>
+    <div id="messages" class="hud"></div>
+    <div id="waiting"></div>
+    <div id="debug" class="hud"></div>
+    <div id="chatbox"><input id="chat-input" maxlength="200" placeholder="Message everyone" enterkeyhint="send" /><button id="chat-send">Send</button></div>
+
+    <!-- Portrait warning -->
+    <div id="rotate"><div class="phone"></div><p>Turn your phone sideways to play</p></div>
+
+    <!-- Main menu -->
+    <div id="menu" class="overlay">
+      <div class="card split">
+        <div class="brand">
+          <h1>RIFTCLASH</h1>
+          <p class="tag">Three factions. One rift. Break their base.</p>
+          <p class="sub">Mobile edition</p>
+          <div class="foot"><span id="version"></span> · <a href="https://github.com/sdtslmn/riftclash-mobile" target="_blank" rel="noopener">GitHub</a></div>
+        </div>
+        <div class="actions">
+          <button id="play-now" class="primary big">Play now<small id="play-now-sub"></small></button>
+          <div class="row2">
+            <button id="play-bots">Custom game</button>
+            <button id="open-online">Online</button>
+          </div>
+          <div class="row2">
+            <button id="open-help">How to play</button>
+            <button id="open-settings">Settings</button>
+          </div>
+          <button id="install-btn" class="hidden">Install app</button>
+          <p id="menu-status" class="status"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Online -->
+    <div id="online" class="overlay hidden">
+      <div class="card">
+        <h2>Online</h2>
+        <div class="opt">
+          <label for="player-name">Your name</label>
+          <input id="player-name" maxlength="20" autocomplete="nickname" />
+        </div>
+        <button id="host-game" class="primary">Host a game</button>
+        <div class="joinrow"><input id="join-code" maxlength="5" placeholder="ROOM CODE" autocomplete="off" autocapitalize="characters" /><button id="join-game">Join</button></div>
+        <p class="hint">The host shares a 5-letter room code. Everyone else types it in. Bots can fill empty seats.</p>
+        <p id="online-status" class="status"></p>
+        <button id="online-back">Back</button>
+      </div>
+    </div>
+
+    <!-- How to play -->
+    <div id="help" class="overlay hidden">
+      <div class="card wide">
+        <h2>How to play</h2>
+        <div id="help-body"></div>
+        <button id="help-back" class="primary">Got it</button>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div id="settings" class="overlay hidden">
+      <div class="card">
+        <h2>Settings</h2>
+        <div class="opt"><label>Graphics</label><div class="seg" id="set-quality"><button data-v="high">Sharp</button><button data-v="balanced">Balanced</button><button data-v="battery">Battery saver</button></div></div>
+        <div class="opt"><label>Tapping the ground with your army selected</label><div class="seg" id="set-tap"><button data-v="attack">Attack-move</button><button data-v="move">Move</button></div></div>
+        <div class="opt"><label>Vibration</label><div class="seg" id="set-haptics"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
+        <div class="opt"><label>Interface size</label><div class="seg" id="set-ui"><button data-v="small">Small</button><button data-v="normal">Normal</button><button data-v="large">Large</button></div></div>
+        <button id="settings-back" class="primary">Done</button>
+      </div>
+    </div>
+
+    <!-- Lobby -->
+    <div id="lobby" class="overlay hidden">
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2 id="lobby-title">Skirmish</h2>
+          <div id="room" class="room hidden">
+            <span>Room <b id="room-code"></b></span> <button id="copy-code">Share</button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="col">
+            <div class="presets" id="presets">
+              <button data-preset="1v1">1v1</button><button data-preset="2v2">2v2</button><button data-preset="ffa3">FFA 3</button><button data-preset="ffa4">FFA 4</button>
+            </div>
+            <div class="modebox"><label>Mode</label><div class="seg wrap" id="lobby-mode"></div><p id="mode-desc" class="hint"></p></div>
+            <table class="slots"><tbody id="slots"></tbody></table>
+          </div>
+          <div class="col">
+            <div id="factions" class="factions"></div>
+            <div class="mapbox">
+              <canvas id="map-preview" width="128" height="128"></canvas>
+              <div class="mapopts">
+                <label>Map</label>
+                <div class="seg wrap" id="lobby-map"></div>
+                <p id="map-desc" class="hint"></p>
+                <div class="seedrow"><input id="lobby-seed" type="number" min="0" inputmode="numeric" /><button id="lobby-reseed">New map</button></div>
+              </div>
+            </div>
+            <div class="opt">
+              <label>Game speed</label>
+              <div class="seg" id="lobby-speed"><button data-speed="0.8">Relaxed</button><button data-speed="1">Normal</button><button data-speed="1.4">Faster</button></div>
+            </div>
+            <div id="lobby-chat" class="lchat hidden">
+              <div id="lobby-log" class="llog"></div>
+              <input id="lobby-input" maxlength="200" placeholder="Say something" enterkeyhint="send" />
+            </div>
+          </div>
+        </div>
+        <div class="sheet-foot">
+          <p id="lobby-status" class="status"></p>
+          <button id="lobby-leave">Back</button>
+          <button id="lobby-start" class="primary">Start game</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause -->
+    <div id="pause" class="overlay hidden">
+      <div class="card">
+        <h2 id="pause-title">Paused</h2>
+        <p id="pause-note" class="tag"></p>
+        <div id="roster"></div>
+        <button id="resume" class="primary">Resume</button>
+        <div class="row2">
+          <button id="pause-help">How to play</button>
+          <button id="pause-settings">Settings</button>
+        </div>
+        <button id="pause-chat" class="hidden">Send a message</button>
+        <button id="restart">Restart match</button>
+        <button id="quit">Quit to menu</button>
+      </div>
+    </div>
+
+    <!-- End of match -->
+    <div id="end" class="overlay hidden">
+      <div class="card wide">
+        <h2 id="end-title">Victory</h2>
+        <div id="end-stats"></div>
+        <div class="row2">
+          <button id="watch" class="primary">Keep watching</button>
+          <button id="again" class="primary">Play again</button>
+          <button id="tomenu">Main menu</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
